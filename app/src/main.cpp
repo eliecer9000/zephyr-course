@@ -1,6 +1,6 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
-#include <zephyr/drivers/sensor.h>
+#include "our_driver.h"
 
 #define SLEEP_TIME_MS (CONFIG_APP_HEARTBEAT_PERIOD_MS)
 
@@ -26,6 +26,7 @@ int main(void)
 {
     while (1) {
         test_sensor();
+        our_driver_custom_increase_count(dev);
     }
     return 0;
 }

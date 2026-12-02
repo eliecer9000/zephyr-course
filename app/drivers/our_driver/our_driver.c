@@ -1,7 +1,8 @@
-#include <zephyr/drivers/sensor.h>
+
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include "our_driver.h"
 
 #define DT_DRV_COMPAT our_driver
 
@@ -57,14 +58,52 @@ static int our_driver_init(const struct device *dev)
         return 0;
     }
 
+    if (NULL == dev)
+    {
+        LOG_INF("Device is NULL.\r\n");
+        return -ENODEV;
+    }
+
+    if (NULL == dev->data)
+    {
+        LOG_INF("Device data is NULL.\r\n");
+        return -ENODEV;
+    }
+
+    ((struct our_driver_data *)dev->data)->_count = 0;
+
     LOG_INF("Device initialized.\r\n");
     return 0;
 }
 
-static DEVICE_API(sensor, our_driver_api)= {
-    .sample_fetch = our_driver_sample_fetch, 
-    .channel_get = our_driver_channel_get,
+static int our_driver_custom_increase_count_impl(const struct device *dev)
+{
+    if (NULL == dev)
+    {
+        return -ENODEV;
+    }
+
+    ((struct our_driver_data *)dev->data)->_count++;
+    LOG_INF("Custom increase count called. New count: %d", ((struct our_driver_data *)dev->data)->_count);
+
+    return 0;
+}
+
+static const struct our_driver_api our_driver_api = {
+    .sensor = {
+        .sample_fetch = our_driver_sample_fetch,
+        .channel_get = our_driver_channel_get,
+    },
+    .custom_increase_count = our_driver_custom_increase_count_impl,
 };
 
-#define DEV_INST(inst) DEVICE_DT_INST_DEFINE(inst, our_driver_init, NULL, NULL, NULL, POST_KERNEL, CONFIG_SENSOR_INIT_PRIORITY, &our_driver_api);
-DT_INST_FOREACH_STATUS_OKAY(DEV_INST)
+
+#define OUR_DRIVER_DEFINE(inst) \
+    static struct our_driver_data data_##inst; \
+    DEVICE_DT_INST_DEFINE(inst,\
+        our_driver_init, NULL, \
+        &data_##inst, NULL, \
+        POST_KERNEL, CONFIG_SENSOR_INIT_PRIORITY, \
+        &our_driver_api)
+
+DT_INST_FOREACH_STATUS_OKAY(OUR_DRIVER_DEFINE)
