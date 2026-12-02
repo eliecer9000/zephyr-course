@@ -1,5 +1,12 @@
 /{
     aliases {
+        driver-led = &blue_led;
         app-led = &red_led;
+    };
+
+    our_driver0: our_driver {
+        compatible= "our,driver";
+        status= "okay";
+        calibration = <0>;
     };
 };
