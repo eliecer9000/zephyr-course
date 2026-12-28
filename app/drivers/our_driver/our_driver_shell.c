@@ -55,11 +55,11 @@ static int cmd_info(const struct shell *sh, size_t argc, char **argv)
 	return 0;
 }
 
-SHELL_STATIC_SUBCMD_SET_CREATE(sensorroot_cmds,
+SHELL_STATIC_SUBCMD_SET_CREATE(sensor_root_cmds,
 	SHELL_CMD(fetch, NULL, "Fetch a sensor sample", cmd_fetch),
 	SHELL_CMD(read, NULL, "Read the sensor channel", cmd_read),
 	SHELL_CMD(info, NULL, "Show device name and ready state", cmd_info),
 	SHELL_SUBCMD_SET_END
 );
 
-SHELL_CMD_REGISTER(sensorroot, &sensorroot_cmds, "Sensor commands", NULL);
+SHELL_CMD_REGISTER(sensor, &sensorroot_cmds, "Sensor commands", NULL);
