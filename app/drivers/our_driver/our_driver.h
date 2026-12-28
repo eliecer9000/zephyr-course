@@ -14,6 +14,7 @@ struct our_driver_data {
 struct our_driver_api {
 	struct sensor_driver_api sensor;
 	int (*custom_increase_count)(const struct device *dev);
+	int (*custom_set_count)(const struct device *dev, int32_t count);
 };
 
 static inline int our_driver_custom_increase_count(const struct device *dev)
@@ -25,6 +26,21 @@ static inline int our_driver_custom_increase_count(const struct device *dev)
 	}
 
 	return api->custom_increase_count(dev);
+}
+
+static inline int our_driver_custom_set_count(const struct device *dev, int32_t count)
+{
+	if (!device_is_ready(dev)) {
+		return -ENODEV;
+	}
+
+	const struct our_driver_api *api = (const struct our_driver_api *)dev->api;
+
+	if (api->custom_set_count == NULL) {
+		return -ENOSYS;
+	}
+
+	return api->custom_set_count(dev, count);
 }
 
 #endif /* OUR_DRIVER_H_ */

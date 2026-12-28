@@ -82,9 +82,35 @@ static int our_driver_custom_increase_count_impl(const struct device *dev)
     {
         return -ENODEV;
     }
+    if (NULL == dev->data)
+    {
+        return -ENODEV;
+    }
+    if (((struct our_driver_data *)dev->data)->_count == INT32_MAX) {
+        return -ERANGE;
+    }
 
     ((struct our_driver_data *)dev->data)->_count++;
-    LOG_INF("Custom increase count called. New count: %d", ((struct our_driver_data *)dev->data)->_count);
+    LOG_INF("Custom increase count successfully called. New count: %d", ((struct our_driver_data *)dev->data)->_count);
+
+    return 0;
+}
+
+static int our_driver_custom_set_count_impl(const struct device *dev, int32_t count)
+{
+    if (NULL == dev)
+    {
+        return -ENODEV;
+    }
+    if (NULL == dev->data)
+    {
+        return -ENODEV;
+    }
+
+    struct our_driver_data *data = dev->data;
+
+    data->_count = count;
+    LOG_INF("Custom set count successfully called. New count: %d", data->_count);
 
     return 0;
 }
@@ -95,6 +121,7 @@ static const struct our_driver_api our_driver_api = {
         .channel_get = our_driver_channel_get,
     },
     .custom_increase_count = our_driver_custom_increase_count_impl,
+    .custom_set_count = our_driver_custom_set_count_impl,
 };
 
 
