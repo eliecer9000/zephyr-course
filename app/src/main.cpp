@@ -24,9 +24,9 @@ namespace {
 
 int main(void)
 {
-    while (1) {
-        test_sensor();
-        our_driver_custom_increase_count(dev);
-    }
+    test_sensor();
+    our_driver_custom_increase_count(dev);
+    LOG_INF("Test done.");
+
     return 0;
 }
