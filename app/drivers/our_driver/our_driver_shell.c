@@ -42,6 +42,8 @@ static int cmd_read(const struct shell *sh, size_t argc, char **argv)
 		return ret;
 	}
 
+	shell_print(sh, "Sensor value: %d.%06d", val.val1, val.val2);
+
 	return 0;
 }
 
